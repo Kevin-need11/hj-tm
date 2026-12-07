@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>好厝工程儀表板｜西園路案</title>
+<meta name="description" content="好厝裝修工程透明化儀表板－西園路案（台北市萬華區）。網格總覽一眼掌握進度、現場照片、估價項目與改善追蹤。">
+<style>
+  :root{
+    /* 深色科技儀表板 色票 */
+    --bg:#0B0F17;            /* 最底深藍黑 */
+    --bg-2:#0F1623;          /* 次底 */
+    --panel:#141D2E;         /* widget 卡底 */
+    --panel-2:#1A2740;       /* 卡內區塊/hover */
+    --line:#263650;          /* 分隔線 */
+    --line-soft:#1E2C44;
+    --blue:#38BDF8;          /* 科技藍 */
+    --blue-dim:#0EA5E9;
+    --green:#34D399;         /* 科技綠 */
+    --green-dim:#10B981;
+    --amber:#FBBF24;         /* 進行中 */
+    --red:#F87171;           /* 待處理/提醒 */
+    --purple:#A78BFA;
+    /* 文字：對 --panel(#141D2E) 的對比 */
+    --text:#F1F5FB;          /* 主文字 對比 > 15:1 */
+    --text-2:#CDD7E5;        /* 次要 對比 ~10:1 (AA) */
+    --text-3:#AEBBCE;        /* 輔助 對比 ~7:1 (AA 全尺寸) */
+    --radius:18px;
+    --radius-sm:12px;
+    --shadow:0 6px 20px rgba(0,0,0,.35);
+    --shadow-lg:0 14px 40px rgba(0,0,0,.5);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:.01em;
+    min-height:100vh;
+  }
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;border:none;}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px;}
+
+  /* ---------- 頁首品牌 ---------- */
+  header.brand{
+    position:sticky;top:0;z-index:40;
+    background:rgba(11,15,23,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));
+  }
+  .brand-row{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;}
+  .logo{
+    width:40px;height:40px;border-radius:11px;flex:0 0 auto;
+    background:#0A2A3A;border:1px solid var(--blue);
+    display:grid;place-items:center;color:#7FE7FF;font-weight:900;font-size:20px;
+  }
+  .brand-txt{display:flex;flex-direction:column;line-height:1.2;}
+  .brand-txt b{font-size:16px;letter-spacing:.06em;}
+  .brand-txt small{font-size:11.5px;color:var(--text-3);letter-spacing:.14em;}
+  .brand-live{
+    margin-left:auto;display:inline-flex;align-items:center;gap:7px;
+    font-size:12px;color:var(--green);background:rgba(52,211,153,.10);
+    border:1px solid rgba(52,211,153,.3);padding:5px 11px;border-radius:999px;font-weight:700;
+  }
+  .brand-live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55);}70%{box-shadow:0 0 0 7px rgba(52,211,153,0);}100%{box-shadow:0 0 0 0 rgba(52,211,153,0);}}
+
+  /* ---------- 專案標題列 ---------- */
+  .proj{max-width:1180px;margin:0 auto;padding:18px 16px 4px;}
+  .proj h1{margin:0;font-size:19px;letter-spacing:.02em;}
+  .proj .meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    font-size:12px;color:var(--text-2);background:var(--panel);
+    border:1px solid var(--line);padding:4px 10px;border-radius:999px;
+    display:inline-flex;gap:6px;align-items:center;
+  }
+  .chip b{color:var(--text);font-weight:700;}
+
+  /* ---------- 儀表板網格 ---------- */
+  .dash{
+    max-width:1180px;margin:0 auto;padding:14px 16px 40px;
+    display:grid;gap:14px;
+    grid-template-columns:repeat(2,1fr);
+    grid-auto-rows:minmax(10px,auto);
+  }
+  .w{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px;position:relative;overflow:hidden;
+    transition:transform .22s cubic-bezier(.2,.7,.3,1), box-shadow .22s, border-color .22s;
+    display:flex;flex-direction:column;
+    text-align:left;width:100%;color:inherit;
+  }
+  button.w{cursor:pointer;}
+  .w::before{ /* 科技頂光條 */
+    content:"";position:absolute;inset:0 0 auto 0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--blue),transparent);
+    opacity:.5;
+  }
+  button.w:hover, button.w:focus-visible{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow-lg);
+    border-color:rgba(56,189,248,.5);
+  }
+  button.w:active{transform:translateY(-1px);}
+  .w .wh{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+  .w .wh .ic{
+    width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+    font-size:15px;background:var(--panel-2);border:1px solid var(--line);
+  }
+  .w .wh h2{margin:0;font-size:13.5px;font-weight:700;color:var(--text-2);letter-spacing:.04em;}
+  .w .wh .go{margin-left:auto;font-size:11px;color:var(--text-3);display:inline-flex;align-items:center;gap:4px;}
+  .w .wh .go svg{transition:transform .2s;}
+  button.w:hover .wh .go svg{transform:translate(2px,-2px);}
+
+  /* 跨欄 */
+  .span-2{grid-column:1 / -1;}
+
+  /* ---------- 進度環 widget ---------- */
+  .ring-wrap{display:flex;align-items:center;gap:18px;}
+  .ring{position:relative;width:118px;height:118px;flex:0 0 auto;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .track{fill:none;stroke:var(--line);stroke-width:11;}
+  .ring .fill{fill:none;stroke:url(#grad);stroke-width:11;stroke-linecap:round;
+    stroke-dasharray:326.7;stroke-dashoffset:326.7;
+    transition:stroke-dashoffset 1.6s cubic-bezier(.16,1,.3,1);}
+  .ring .center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;}
+  .ring .center .num{font-size:30px;font-weight:900;line-height:1;color:var(--blue);}
+  .ring .center .lbl{font-size:10.5px;color:var(--text-3);letter-spacing:.14em;margin-top:3px;}
+  .ring-info{flex:1;min-width:0;}
+  .ring-info .big{font-size:15px;font-weight:700;margin-bottom:8px;}
+  .mini-stat{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line-soft);color:var(--text-2);}
+  .mini-stat:last-child{border-bottom:none;}
+  .mini-stat b{color:var(--text);}
+
+  /* 數字跳動顯示用 */
+  .count{font-variant-numeric:tabular-nums;}
+
+  /* ---------- 甘特縮圖 widget ---------- */
+  .gantt-mini{display:flex;flex-direction:column;gap:9px;margin-top:2px;}
+  .gline{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:9px;}
+  .gline .gl{font-size:12px;color:var(--text-2);white-space:nowrap;}
+  .gbar{height:10px;border-radius:6px;background:var(--panel-2);position:relative;overflow:hidden;}
+  .gbar i{position:absolute;top:0;bottom:0;border-radius:6px;display:block;}
+  .gbar i.done{background:linear-gradient(90deg,var(--green-dim),var(--green));}
+  .gbar i.now{background:linear-gradient(90deg,var(--blue-dim),var(--blue));
+    background-size:28px 28px;animation:stripe 1s linear infinite;}
+  @keyframes stripe{to{background-position:28px 0;}}
+  .gbar i.plan{background:var(--line);}
+  .next-box{margin-top:12px;padding:11px 12px;border-radius:var(--radius-sm);
+    background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);}
+  .next-box .t{font-size:11px;color:var(--blue);letter-spacing:.1em;}
+  .next-box .v{font-size:14px;font-weight:700;margin-top:3px;}
+
+  /* ---------- 照片輪播 widget ---------- */
+  .carousel{position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#000;aspect-ratio:4/3;}
+  .carousel .slides{display:flex;transition:transform .5s cubic-bezier(.16,1,.3,1);height:100%;}
+  .carousel .slides .s{min-width:100%;position:relative;}
+  .carousel .slides .s img{width:100%;height:100%;object-fit:cover;}
+  .carousel .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;
+    background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:12.5px;}
+  .carousel .cnt{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;
+    font-size:11px;padding:3px 8px;border-radius:999px;backdrop-filter:blur(4px);}
+  .car-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;
+    background:rgba(11,15,23,.6);color:#fff;font-size:18px;display:grid;place-items:center;backdrop-filter:blur(4px);
+    border:1px solid rgba(255,255,255,.18);}
+  .car-nav.prev{left:8px;} .car-nav.next{right:8px;}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:11px;}
+  .dots b{width:7px;height:7px;border-radius:50%;background:var(--line);transition:.2s;display:block;}
+  .dots b.on{background:var(--blue);width:20px;border-radius:4px;}
+
+  /* ---------- KPI 小卡 (留言/進場日) ---------- */
+  .kpi{justify-content:space-between;}
+  .kpi .val{font-size:34px;font-weight:900;line-height:1;margin-top:4px;}
+  .kpi .val.blue{color:var(--blue);} .kpi .val.green{color:var(--green);}
+  .kpi .val.amber{color:var(--amber);} .kpi .val.red{color:var(--red);}
+  .kpi .sub{font-size:12px;color:var(--text-3);margin-top:8px;}
+  .kpi .date{font-size:21px;font-weight:800;margin-top:4px;}
+  .kpi .date small{font-size:12px;color:var(--text-3);font-weight:600;display:block;margin-top:3px;}
+
+  /* ---------- 估價進度 widget ---------- */
+  .est-list{display:flex;flex-direction:column;gap:11px;margin-top:2px;}
+  .est{display:flex;align-items:center;gap:10px;}
+  .est .nm{font-size:12.5px;width:52px;flex:0 0 auto;color:var(--text-2);}
+  .est .track2{flex:1;height:8px;border-radius:5px;background:var(--panel-2);overflow:hidden;}
+  .est .track2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--green-dim),var(--green));width:0;transition:width 1.3s cubic-bezier(.16,1,.3,1);}
+  .est .pct{font-size:12px;width:38px;text-align:right;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;}
+
+  /* ---------- Modal ---------- */
+  .modal-back{position:fixed;inset:0;z-index:60;background:rgba(5,8,13,.72);backdrop-filter:blur(6px);
+    display:none;opacity:0;transition:opacity .25s;padding:0;}
+  .modal-back.open{display:block;opacity:1;}
+  .modal{
+    position:fixed;left:0;right:0;bottom:0;z-index:61;
+    background:var(--bg-2);border-top:1px solid var(--line);
+    border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;
+    transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+    padding:0 0 calc(26px + env(safe-area-inset-bottom,0));
+  }
+  .modal.open{transform:translateY(0);}
+  .modal-head{position:sticky;top:0;background:rgba(15,22,35,.92);backdrop-filter:blur(10px);
+    display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--line);z-index:2;}
+  .modal-head .mi{width:30px;height:30px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;}
+  .modal-head h3{margin:0;font-size:16px;flex:1;}
+  .modal-head .close{width:34px;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text-2);font-size:19px;display:grid;place-items:center;}
+  .modal-body{padding:18px 16px;}
+  .sec-sub{font-size:12px;color:var(--text-3);letter-spacing:.06em;margin:0 0 12px;}
+
+  /* modal 內：完整甘特 */
+  .gfull{display:flex;flex-direction:column;gap:12px;}
+  .gfull .row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;}
+  .gfull .row .nm{font-size:13px;color:var(--text);}
+  .gfull .row .bar{height:13px;border-radius:7px;background:var(--panel-2);position:relative;overflow:hidden;}
+  .gfull .row .bar i{position:absolute;top:0;bottom:0;border-radius:7px;}
+  .gfull .row .st{font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .st.done{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+  .st.now{background:rgba(56,189,248,.14);color:var(--blue);border:1px solid rgba(56,189,248,.3);}
+  .st.plan{background:var(--panel);color:var(--text-3);border:1px solid var(--line);}
+
+  /* modal 內：照片網格 */
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .pgrid figure{margin:0;border-radius:var(--radius-sm);overflow:hidden;background:var(--panel);border:1px solid var(--line);}
+  .pgrid figure img{aspect-ratio:4/3;object-fit:cover;width:100%;}
+  .pgrid figcaption{padding:8px 10px;font-size:11.5px;color:var(--text-2);}
+  .pgrid figcaption b{display:block;color:var(--text);font-size:12px;}
+
+  /* modal 內：估價對照卡 */
+  .ecard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;}
+  .ecard .eh{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .ecard .eh .enm{font-size:14px;font-weight:700;}
+  .ecard .eh .est2{margin-left:auto;}
+  .ecard .track2{height:8px;border-radius:5px;background:var(--panel-2);overflow:hidden;margin-bottom:10px;}
+  .ecard .track2 i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));}
+  .ecard ul{margin:6px 0 0;padding-left:18px;color:var(--text-2);font-size:12.5px;}
+  .ecard ul li{margin:3px 0;}
+  .ecard .ephoto{display:flex;gap:8px;margin-top:11px;overflow-x:auto;padding-bottom:4px;}
+  .ecard .ephoto img{width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:9px;flex:0 0 auto;border:1px solid var(--line);}
+
+  /* modal 內：留言板 */
+  .thread{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:12px;}
+  .msg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;}
+  .msg .top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .msg .who{font-size:13px;font-weight:700;}
+  .msg .who.owner{color:var(--blue);}
+  .msg .who.team{color:var(--green);}
+  .msg .time{font-size:11px;color:var(--text-3);margin-left:auto;}
+  .msg .body{font-size:13px;color:var(--text-2);}
+  .msg .tag{font-size:11px;padding:2px 8px;border-radius:999px;}
+  .tag.wait{background:rgba(251,191,36,.14);color:var(--amber);border:1px solid rgba(251,191,36,.3);}
+  .tag.fix{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+  .msg.reply{margin-left:18px;border-left:3px solid var(--line);background:var(--bg-2);}
+  .composer{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;}
+  .composer textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:10px 12px;font-family:inherit;font-size:13px;resize:vertical;min-height:72px;}
+  .composer textarea::placeholder{color:var(--text-3);}
+  .composer .act{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .btn{background:linear-gradient(135deg,var(--blue),var(--blue-dim));color:#042530;font-weight:800;
+    font-size:13.5px;padding:10px 18px;border-radius:11px;box-shadow:0 6px 16px rgba(0,0,0,.4);}
+  .btn:active{transform:translateY(1px);}
+  .hint{font-size:11.5px;color:var(--text-3);}
+
+  /* 占位區 */
+  .ph{border:1.5px dashed var(--line);border-radius:var(--radius-sm);padding:26px 16px;text-align:center;color:var(--text-3);}
+  .ph .pic{font-size:30px;margin-bottom:8px;opacity:.7;}
+  .ph .t{font-size:13.5px;color:var(--text-2);font-weight:700;}
+  .ph .d{font-size:12px;margin-top:5px;}
+
+  footer{max-width:1180px;margin:0 auto;padding:22px 16px 40px;color:var(--text-3);font-size:12px;text-align:center;border-top:1px solid var(--line-soft);}
+  footer b{color:var(--text-2);}
+
+  /* 桌機放大成多欄 */
+  @media(min-width:760px){
+    .dash{grid-template-columns:repeat(4,1fr);}
+    .span-ring{grid-column:span 2;}
+    .span-gantt{grid-column:span 2;}
+    .span-photo{grid-column:span 2;}
+    .span-est{grid-column:span 2;}
+    .kpi-cell{grid-column:span 1;}
+    .modal{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-46%);
+      width:min(680px,94vw);border-radius:22px;max-height:88vh;border:1px solid var(--line);}
+    .modal.open{transform:translate(-50%,-50%);}
+    .pgrid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 頁首品牌 -->
+<header class="brand">
+  <div class="brand-row">
+    <div class="logo" aria-hidden="true">厝</div>
+    <div class="brand-txt">
+      <b>好厝 HaoJing</b>
+      <small>工程透明化儀表板</small>
+    </div>
+    <span class="brand-live"><span class="dot" aria-hidden="true"></span>即時同步</span>
+  </div>
+</header>
+
+<!-- 專案標題 -->
+<section class="proj">
+  <h1>西園路案 · 室內裝修工程</h1>
+  <div class="meta">
+    <span class="chip">📍 台北市萬華區西園路</span>
+    <span class="chip">案號 <b>PRJ-西園</b></span>
+    <span class="chip">場勘 <b>2026/07/26</b></span>
+    <span class="chip">狀態 <b style="color:var(--blue)">進行中</b></span>
+  </div>
+</section>
+
+<!-- 儀表板網格 -->
+<main class="dash" id="dash">
+
+  <!-- 進度環 -->
+  <button class="w span-ring" data-modal="m-gantt" aria-label="展開整體進度與工程甘特">
+    <div class="wh">
+      <span class="ic" aria-hidden="true">🎯</span>
+      <h2>整體進度</h2>
+      <span class="go">細節 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </div>
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg width="118" height="118" viewBox="0 0 118 118" aria-hidden="true">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#34D399"/>
+          </linearGradient></defs>
+          <circle class="track" cx="59" cy="59" r="52"/>
+          <circle class="fill" id="ring-fill" cx="59" cy="59" r="52"/>
+        </svg>
+        <div class="center">
+          <div class="num"><span class="count" id="ring-num" data-to="14">0</span>%</div>
+          <div class="lbl">COMPLETE</div>
+        </div>
+      </div>
+      <div class="ring-info">
+        <div class="big">工程啟動階段</div>
+        <div class="mini-stat"><span>已完成階段</span><b><span class="count" data-to="1">0</span> / 7</b></div>
+        <div class="mini-stat"><span>進行中</span><b style="color:var(--blue)">拆除工程</b></div>
+        <div class="mini-stat"><span>預計完工</span><b>2026/10 中</b></div>
+      </div>
+    </div>
+  </button>
+
+  <!-- 甘特縮圖 / 下一階段 -->
+  <button class="w span-gantt" data-modal="m-gantt" aria-label="展開工程甘特圖">
+    <div class="wh">
+      <span class="ic" aria-hidden="true">📊</span>
+      <h2>工程甘特</h2>
+      <span class="go">展開 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </div>
+    <div class="gantt-mini">
+      <div class="gline"><span class="gl">場勘丈量</span><div class="gbar"><i class="done" style="left:0;width:100%"></i></div></div>
+      <div class="gline"><span class="gl">拆除工程</span><div class="gbar"><i class="now" style="left:0;width:42%"></i></div></div>
+      <div class="gline"><span class="gl">水電配管</span><div class="gbar"><i class="plan" style="left:0;width:8%"></i></div></div>
+      <div class="gline"><span class="gl">泥作工程</span><div class="gbar"><i class="plan" style="left:0;width:6%"></i></div></div>
+      <div class="gline"><span class="gl">油漆/收尾</span><div class="gbar"><i class="plan" style="left:0;width:4%"></i></div></div>
+    </div>
+    <div class="next-box">
+      <div class="t">NEXT ▸ 下一階段</div>
+      <div class="v">水電配管進場　預計 2026/08 月初</div>
+    </div>
+  </button>
+
+  <!-- 最新照片輪播 -->
+  <section class="w span-photo" aria-label="最新現場照片輪播">
+    <div class="wh">
+      <span class="ic" aria-hidden="true">📷</span>
+      <h2>最新現場照片</h2>
+      <button class="go" data-modal="m-photos" style="background:none" aria-label="開啟全部照片">全部 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+    </div>
+    <div class="carousel" id="carousel">
+      <div class="slides" id="slides">
+        <div class="s"><img src="photos/img01.jpg" alt="西園路案場勘現場照片 1"><div class="cap">場勘紀錄 · 原始屋況（客廳）</div></div>
+        <div class="s"><img src="photos/img02.jpg" alt="西園路案場勘現場照片 2"><div class="cap">場勘紀錄 · 原始屋況（格局）</div></div>
+        <div class="s"><img src="photos/img03.jpg" alt="西園路案場勘現場照片 3"><div class="cap">場勘紀錄 · 原始屋況（牆面）</div></div>
+        <div class="s"><img src="photos/img04.jpg" alt="西園路案場勘現場照片 4"><div class="cap">場勘紀錄 · 原始屋況（管線）</div></div>
+        <div class="s"><img src="photos/img05.jpg" alt="西園路案場勘現場照片 5"><div class="cap">場勘紀錄 · 原始屋況（衛浴）</div></div>
+        <div class="s"><img src="photos/img06.jpg" alt="西園路案場勘現場照片 6"><div class="cap">場勘紀錄 · 原始屋況（廚房）</div></div>
+        <div class="s"><img src="photos/img07.jpg" alt="西園路案場勘現場照片 7"><div class="cap">場勘紀錄 · 原始屋況（陽台）</div></div>
+      </div>
+      <span class="cnt"><span id="car-cnt">1</span> / 7</span>
+      <button class="car-nav prev" id="car-prev" aria-label="上一張">‹</button>
+      <button class="car-nav next" id="car-next" aria-label="下一張">›</button>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </section>
+
+  <!-- KPI: 待回留言 -->
+  <button class="w kpi kpi-cell" data-modal="m-board" aria-label="展開留言板，目前有 2 則待回覆">
+    <div class="wh"><span class="ic" aria-hidden="true">💬</span><h2>待回留言</h2></div>
+    <div><div class="val amber"><span class="count" data-to="2">0</span></div>
+    <div class="sub">共 3 則討論中 · 點擊查看</div></div>
+  </button>
+
+  <!-- KPI: 下次進場日 -->
+  <button class="w kpi kpi-cell" data-modal="m-gantt" aria-label="下次進場日 8 月 4 日">
+    <div class="wh"><span class="ic" aria-hidden="true">📅</span><h2>下次進場</h2></div>
+    <div><div class="date">08 / 04<small>水電配管 · 週二</small></div></div>
+  </button>
+
+  <!-- KPI: 照片總數 -->
+  <button class="w kpi kpi-cell" data-modal="m-photos" aria-label="現場照片共 7 張">
+    <div class="wh"><span class="ic" aria-hidden="true">🖼️</span><h2>現場照片</h2></div>
+    <div><div class="val blue"><span class="count" data-to="7">0</span></div>
+    <div class="sub">場勘 2026/07/26 · 點擊瀏覽</div></div>
+  </button>
+
+  <!-- KPI: 階段數 -->
+  <button class="w kpi kpi-cell" data-modal="m-gantt" aria-label="工程共 7 個階段，已完成 1 個">
+    <div class="wh"><span class="ic" aria-hidden="true">🧱</span><h2>工程階段</h2></div>
+    <div><div class="val green"><span class="count" data-to="1">0</span> <span style="font-size:18px;color:var(--text-3)">/ 7</span></div>
+    <div class="sub">已完成階段數</div></div>
+  </button>
+
+  <!-- 估價項目進度 -->
+  <button class="w span-est" data-modal="m-estimate" aria-label="展開估價項目對照與施作照片">
+    <div class="wh">
+      <span class="ic" aria-hidden="true">📋</span>
+      <h2>估價項目進度</h2>
+      <span class="go">對照 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </div>
+    <div class="est-list">
+      <div class="est"><span class="nm">拆除</span><div class="track2"><i data-w="45"></i></div><span class="pct"><span class="count" data-to="45">0</span>%</span></div>
+      <div class="est"><span class="nm">水電</span><div class="track2"><i data-w="5"></i></div><span class="pct"><span class="count" data-to="5">0</span>%</span></div>
+      <div class="est"><span class="nm">泥作</span><div class="track2"><i data-w="0"></i></div><span class="pct"><span class="count" data-to="0">0</span>%</span></div>
+      <div class="est"><span class="nm">油漆</span><div class="track2"><i data-w="0"></i></div><span class="pct"><span class="count" data-to="0">0</span>%</span></div>
+    </div>
+  </button>
+
+  <!-- 平面圖占位 -->
+  <button class="w span-2" data-modal="m-plan" aria-label="查看平面圖（準備中）">
+    <div class="wh"><span class="ic" aria-hidden="true">🗺️</span><h2>平面圖</h2>
+      <span class="go">查看 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+    <div class="ph"><div class="pic" aria-hidden="true">🗺️</div><div class="t">平面圖準備中</div><div class="d">設計平面圖定稿後將同步於此，可標示各工程位置</div></div>
+  </button>
+
+  <!-- 完工相簿占位 -->
+  <button class="w span-2" data-modal="m-album" aria-label="查看完工相簿（準備中）">
+    <div class="wh"><span class="ic" aria-hidden="true">✨</span><h2>完工相簿</h2>
+      <span class="go">查看 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+    <div class="ph"><div class="pic" aria-hidden="true">✨</div><div class="t">完工相簿準備中</div><div class="d">各階段完工後將上傳驗收照片與 Before / After 對照</div></div>
+  </button>
+
+</main>
+
+<footer>
+  <b>好厝 HaoJing 工程透明化系統</b><br>
+  本頁資料隨工程進度即時更新 · 如有疑問歡迎於留言板留言，我們會儘速回覆
+</footer>
+
+<!-- ========== MODALS ========== -->
+<div class="modal-back" id="modal-back"></div>
+
+<!-- 甘特 modal -->
+<div class="modal" id="m-gantt" role="dialog" aria-modal="true" aria-labelledby="m-gantt-t">
+  <div class="modal-head"><span class="mi" aria-hidden="true">📊</span><h3 id="m-gantt-t">工程甘特圖</h3><button class="close" data-close aria-label="關閉">×</button></div>
+  <div class="modal-body">
+    <p class="sec-sub">各階段時程與目前狀態 · 進行中階段以藍色標示</p>
+    <div class="gfull">
+      <div class="row"><span class="nm">場勘丈量</span><div class="bar"><i class="st-done" style="left:0;width:100%;background:linear-gradient(90deg,var(--green-dim),var(--green))"></i></div><span class="st done">完成</span></div>
+      <div class="row"><span class="nm">拆除工程</span><div class="bar"><i style="left:0;width:42%;background:linear-gradient(90deg,var(--blue-dim),var(--blue))"></i></div><span class="st now">進行中</span></div>
+      <div class="row"><span class="nm">水電配管</span><div class="bar"><i style="left:38%;width:0;background:var(--line)"></i></div><span class="st plan">8/4 進場</span></div>
+      <div class="row"><span class="nm">泥作工程</span><div class="bar"><i style="left:52%;width:0;background:var(--line)"></i></div><span class="st plan">規劃中</span></div>
+      <div class="row"><span class="nm">木作工程</span><div class="bar"><i style="left:64%;width:0;background:var(--line)"></i></div><span class="st plan">規劃中</span></div>
+      <div class="row"><span class="nm">油漆工程</span><div class="bar"><i style="left:80%;width:0;background:var(--line)"></i></div><span class="st plan">規劃中</span></div>
+      <div class="row"><span class="nm">清潔驗收</span><div class="bar"><i style="left:92%;width:0;background:var(--line)"></i></div><span class="st plan">規劃中</span></div>
+    </div>
+    <div class="next-box" style="margin-top:20px"><div class="t">NEXT ▸ 下一步</div><div class="v">水電配管進場 · 2026/08/04（週二）</div></div>
+  </div>
+</div>
+
+<!-- 照片 modal -->
+<div class="modal" id="m-photos" role="dialog" aria-modal="true" aria-labelledby="m-photos-t">
+  <div class="modal-head"><span class="mi" aria-hidden="true">📷</span><h3 id="m-photos-t">現場照片 · 場勘紀錄</h3><button class="close" data-close aria-label="關閉">×</button></div>
+  <div class="modal-body">
+    <p class="sec-sub">場勘日期 2026/07/26 · 共 7 張原始屋況照片</p>
+    <div class="pgrid">
+      <figure><img src="photos/img01.jpg" alt="場勘照片 1 客廳"><figcaption><b>客廳原況</b>2026/07/26</figcaption></figure>
+      <figure><img src="photos/img02.jpg" alt="場勘照片 2 格局"><figcaption><b>整體格局</b>2026/07/26</figcaption></figure>
+      <figure><img src="photos/img03.jpg" alt="場勘照片 3 牆面"><figcaption><b>牆面現況</b>2026/07/26</figcaption></figure>
+      <figure><img src="photos/img04.jpg" alt="場勘照片 4 管線"><figcaption><b>管線配置</b>2026/07/26</figcaption></figure>
+      <figure><img src="photos/img05.jpg" alt="場勘照片 5 衛浴"><figcaption><b>衛浴空間</b>2026/07/26</figcaption></figure>
+      <figure><img src="photos/img06.jpg" alt="場勘照片 6 廚房"><figcaption><b>廚房現況</b>2026/07/26</figcaption></figure>
+      <figure><img src="photos/img07.jpg" alt="場勘照片 7 陽台"><figcaption><b>陽台現況</b>2026/07/26</figcaption></figure>
+    </div>
+  </div>
+</div>
+
+<!-- 估價 modal -->
+<div class="modal" id="m-estimate" role="dialog" aria-modal="true" aria-labelledby="m-est-t">
+  <div class="modal-head"><span class="mi" aria-hidden="true">📋</span><h3 id="m-est-t">估價項目對照</h3><button class="close" data-close aria-label="關閉">×</button></div>
+  <div class="modal-body">
+    <p class="sec-sub">依估價單項目追蹤施作進度，附現場施作照片（本頁不顯示任何金額）</p>
+
+    <div class="ecard">
+      <div class="eh"><span class="enm">🧱 拆除工程</span><span class="st now est2">進行中 45%</span></div>
+      <div class="track2"><i style="width:45%"></i></div>
+      <ul><li>既有隔間牆拆除</li><li>舊有地磚、壁癌牆面打除</li><li>廢棄物清運</li></ul>
+      <div class="ephoto"><img src="photos/img02.jpg" alt="拆除施作照 1"><img src="photos/img03.jpg" alt="拆除施作照 2"></div>
+    </div>
+
+    <div class="ecard">
+      <div class="eh"><span class="enm">🔌 水電工程</span><span class="st plan est2">待進場 5%</span></div>
+      <div class="track2"><i style="width:5%"></i></div>
+      <ul><li>弱電、強電配管重整</li><li>給排水管線更新</li><li>開關插座定位放樣</li></ul>
+      <div class="ephoto"><img src="photos/img04.jpg" alt="水電現況照"></div>
+    </div>
+
+    <div class="ecard">
+      <div class="eh"><span class="enm">🧰 泥作工程</span><span class="st plan est2">規劃中 0%</span></div>
+      <div class="track2"><i style="width:0%"></i></div>
+      <ul><li>衛浴、廚房防水施作</li><li>地壁面整平、貼磚</li></ul>
+      <div class="ephoto"><img src="photos/img05.jpg" alt="泥作範圍現況"><img src="photos/img06.jpg" alt="廚房現況"></div>
+    </div>
+
+    <div class="ecard">
+      <div class="eh"><span class="enm">🎨 油漆工程</span><span class="st plan est2">規劃中 0%</span></div>
+      <div class="track2"><i style="width:0%"></i></div>
+      <ul><li>牆面批土、研磨</li><li>全室乳膠漆粉刷</li></ul>
+      <div class="ephoto"><img src="photos/img01.jpg" alt="油漆範圍現況"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 留言板 modal -->
+<div class="modal" id="m-board" role="dialog" aria-modal="true" aria-labelledby="m-board-t">
+  <div class="modal-head"><span class="mi" aria-hidden="true">💬</span><h3 id="m-board-t">留言板 · 改善追蹤</h3><button class="close" data-close aria-label="關閉">×</button></div>
+  <div class="modal-body">
+    <p class="sec-sub">您的每則留言我們都會追蹤到完成，狀態一目了然</p>
+    <ul class="thread">
+      <li class="msg">
+        <div class="top"><span class="who owner">屋主</span><span class="tag fix">已改善</span><span class="time">07/28 10:12</span></div>
+        <div class="body">客廳那面主牆希望拆除時保留原本的窗邊採光，不要封起來。</div>
+      </li>
+      <li class="msg reply">
+        <div class="top"><span class="who team">好厝工務</span><span class="time">07/28 14:05</span></div>
+        <div class="body">收到！已與師傅確認，拆除保留窗邊結構與採光，完成後會拍照回報給您。</div>
+      </li>
+      <li class="msg">
+        <div class="top"><span class="who owner">屋主</span><span class="tag fix">已改善</span><span class="time">07/30 09:40</span></div>
+        <div class="body">廢料可以儘量當天清掉嗎？樓下鄰居有反應走道堆料。</div>
+      </li>
+      <li class="msg reply">
+        <div class="top"><span class="who team">好厝工務</span><span class="time">07/30 11:20</span></div>
+        <div class="body">了解，已改為當日清運，不在公共走道堆放，造成不便先跟您說聲抱歉。</div>
+      </li>
+      <li class="msg">
+        <div class="top"><span class="who owner">屋主</span><span class="tag wait">待回覆</span><span class="time">08/01 20:15</span></div>
+        <div class="body">水電進場前想確認插座位置，方便排個時間一起看現場嗎？</div>
+      </li>
+    </ul>
+    <div class="composer">
+      <textarea id="newmsg" placeholder="輸入您的留言或問題…（示範用，不會真的送出）" aria-label="新增留言"></textarea>
+      <div class="act">
+        <button class="btn" id="sendmsg">送出留言</button>
+        <span class="hint">我們通常於 1 個工作日內回覆</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 平面圖 modal -->
+<div class="modal" id="m-plan" role="dialog" aria-modal="true" aria-labelledby="m-plan-t">
+  <div class="modal-head"><span class="mi" aria-hidden="true">🗺️</span><h3 id="m-plan-t">平面圖</h3><button class="close" data-close aria-label="關閉">×</button></div>
+  <div class="modal-body"><div class="ph"><div class="pic" aria-hidden="true">🗺️</div><div class="t">平面圖準備中</div><div class="d">設計平面圖定稿後將同步於此，並標示各工種施作範圍與動線規劃。</div></div></div>
+</div>
+
+<!-- 完工相簿 modal -->
+<div class="modal" id="m-album" role="dialog" aria-modal="true" aria-labelledby="m-album-t">
+  <div class="modal-head"><span class="mi" aria-hidden="true">✨</span><h3 id="m-album-t">完工相簿</h3><button class="close" data-close aria-label="關閉">×</button></div>
+  <div class="modal-body"><div class="ph"><div class="pic" aria-hidden="true">✨</div><div class="t">完工相簿準備中</div><div class="d">各階段驗收完成後，將在此上傳成果照片與 Before / After 對照，完整記錄工程成果。</div></div></div>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ---- 數字跳動 ---- */
+  function animCount(el){
+    var to = parseFloat(el.getAttribute('data-to'))||0;
+    if(reduce){ el.textContent = to; return; }
+    var dur=1200, start=null;
+    function step(ts){
+      if(!start) start=ts;
+      var p=Math.min((ts-start)/dur,1);
+      var e=1-Math.pow(1-p,3);
+      el.textContent = Math.round(to*e);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  /* ---- 進度環填充 ---- */
+  function fillRing(){
+    var r=document.getElementById('ring-fill');
+    var C=2*Math.PI*52; // 326.7
+    r.style.strokeDasharray=C;
+    var pct=14;
+    r.style.strokeDashoffset = reduce ? C*(1-pct/100) : C;
+    if(!reduce){ requestAnimationFrame(function(){ r.style.strokeDashoffset=C*(1-pct/100); }); }
+  }
+  /* ---- 估價 bar 填充 ---- */
+  function fillBars(root){
+    (root||document).querySelectorAll('.est .track2 i[data-w]').forEach(function(i){
+      var w=i.getAttribute('data-w')+'%';
+      if(reduce){ i.style.width=w; } else { requestAnimationFrame(function(){ i.style.width=w; }); }
+    });
+  }
+
+  /* IntersectionObserver 觸發（進第一屏就跑總覽動畫） */
+  var triggered=false;
+  function runDash(){
+    if(triggered) return; triggered=true;
+    document.querySelectorAll('.count').forEach(animCount);
+    fillRing(); fillBars();
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ runDash(); io.disconnect(); } });
+    },{threshold:.2});
+    io.observe(document.getElementById('dash'));
+  } else { runDash(); }
+  window.addEventListener('load', function(){ setTimeout(runDash,300); });
+
+  /* ---- 輪播 ---- */
+  var slides=document.getElementById('slides'),
+      idx=0, N=7,
+      cnt=document.getElementById('car-cnt'),
+      dotsWrap=document.getElementById('dots');
+  for(var d=0; d<N; d++){ var b=document.createElement('b'); if(d===0)b.className='on'; dotsWrap.appendChild(b); }
+  var dots=dotsWrap.querySelectorAll('b');
+  function go(n){
+    idx=(n+N)%N;
+    slides.style.transform='translateX(-'+(idx*100)+'%)';
+    cnt.textContent=idx+1;
+    dots.forEach(function(x,i){ x.className = i===idx?'on':''; });
+  }
+  document.getElementById('car-prev').addEventListener('click',function(){go(idx-1);});
+  document.getElementById('car-next').addEventListener('click',function(){go(idx+1);});
+  var auto=null;
+  function startAuto(){ if(reduce) return; stopAuto(); auto=setInterval(function(){go(idx+1);},4200); }
+  function stopAuto(){ if(auto) clearInterval(auto); }
+  var car=document.getElementById('carousel');
+  car.addEventListener('mouseenter',stopAuto);
+  car.addEventListener('mouseleave',startAuto);
+  /* 觸控滑動 */
+  var sx=0;
+  car.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; stopAuto(); },{passive:true});
+  car.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>40){ go(dx<0?idx+1:idx-1); }
+    startAuto();
+  },{passive:true});
+  startAuto();
+
+  /* ---- Modal ---- */
+  var back=document.getElementById('modal-back'), openEl=null, lastFocus=null;
+  function openModal(id){
+    var m=document.getElementById(id); if(!m) return;
+    lastFocus=document.activeElement;
+    back.classList.add('open'); m.classList.add('open');
+    openEl=m; document.body.style.overflow='hidden';
+    fillBars(m);
+    var c=m.querySelector('[data-close]'); if(c) c.focus();
+  }
+  function closeModal(){
+    if(!openEl) return;
+    openEl.classList.remove('open'); back.classList.remove('open');
+    document.body.style.overflow='';
+    if(lastFocus) lastFocus.focus();
+    openEl=null;
+  }
+  document.querySelectorAll('[data-modal]').forEach(function(btn){
+    btn.addEventListener('click',function(e){ openModal(btn.getAttribute('data-modal')); });
+  });
+  document.querySelectorAll('[data-close]').forEach(function(x){ x.addEventListener('click',closeModal); });
+  back.addEventListener('click',closeModal);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+
+  /* ---- 留言示範 ---- */
+  var send=document.getElementById('sendmsg');
+  if(send){
+    send.addEventListener('click',function(){
+      var ta=document.getElementById('newmsg'), v=ta.value.trim();
+      if(!v){ ta.focus(); return; }
+      var ul=document.querySelector('#m-board .thread');
+      var li=document.createElement('li'); li.className='msg';
+      var now=new Date(), mm=('0'+(now.getMonth()+1)).slice(-2), dd=('0'+now.getDate()).slice(-2);
+      var hh=('0'+now.getHours()).slice(-2), mi=('0'+now.getMinutes()).slice(-2);
+      li.innerHTML='<div class="top"><span class="who owner">屋主</span><span class="tag wait">待回覆</span><span class="time">'+mm+'/'+dd+' '+hh+':'+mi+'</span></div><div class="body"></div>';
+      li.querySelector('.body').textContent=v;
+      ul.appendChild(li); ta.value='';
+      li.scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'});
+    });
+  }
+})();
+</script>
+</body>
+</html>

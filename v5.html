@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>好厝工程透明化｜西園路案</title>
+<meta name="description" content="好厝裝修工程透明化頁面－西園路案（台北市萬華區）。分頁檢視工程進度、現場照片、估價項目對照實際施作、改善留言與平面圖。">
+<style>
+  :root{
+    /* 好厝暖木 + 墨綠 色票 */
+    --paper:#F7F2E9;        /* 米白紙底 */
+    --paper-2:#FBF7F0;      /* 更淺卡片底 */
+    --wood:#B07D4E;         /* 暖木主色 */
+    --wood-dark:#6E4A2C;    /* 深木 */
+    --wood-deep:#573C25;    /* 最深木（頁首） */
+    --wood-soft:#E8D8C3;    /* 淺木／邊框 */
+    --forest:#3E5A47;       /* 墨綠點綴 */
+    --forest-deep:#2F4637;  /* 深墨綠（白字達 AA） */
+    --forest-soft:#DCE6DE;  /* 淺墨綠底 */
+    --ink:#2B241C;          /* 主文字（對 paper > 12:1） */
+    --ink-2:#5A4F42;        /* 次文字（對 paper > 5.5:1） */
+    --line:#E3D6C2;
+    --amber-text:#9A5F18;   /* 承載白字的深琥珀（白字達 AA） */
+    --ok:#3E5A47;           /* 已完成＝墨綠 */
+    --doing:#9A5F18;        /* 改善中／進行中＝深琥珀 */
+    --radius:16px;
+    --shadow:0 2px 10px rgba(80,55,30,.08);
+    --shadow-lg:0 8px 26px rgba(80,55,30,.14);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:.01em;
+  }
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;}
+
+  .skip{
+    position:absolute;left:-999px;top:0;
+    background:var(--forest-deep);color:#fff;padding:10px 14px;border-radius:0 0 8px 0;z-index:999;
+  }
+  .skip:focus{left:0;}
+
+  /* ===== 頁首品牌 ===== */
+  header.site{
+    background:linear-gradient(155deg,var(--wood-deep) 0%,var(--wood-dark) 58%,#8A5E34 100%);
+    color:#FBF7F0;
+    padding:20px 18px 16px;
+    position:sticky;top:0;z-index:40;
+    box-shadow:0 3px 14px rgba(60,40,20,.25);
+  }
+  .brandrow{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+  .logo{
+    width:40px;height:40px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(145deg,#E8D8C3,#C79C6E);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--wood-deep);font-weight:900;font-size:19px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .brandtxt b{font-size:17px;letter-spacing:.06em;display:block;}
+  .brandtxt span{font-size:12px;opacity:.85;letter-spacing:.08em;}
+  .projbar{
+    max-width:900px;margin:12px auto 0;
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;
+    font-size:12.5px;color:#F0E4D2;
+  }
+  .projbar .addr{font-size:15px;font-weight:700;color:#fff;letter-spacing:.03em;}
+  .projbar .dot{opacity:.5;}
+
+  /* ===== 頂部分頁籤 ===== */
+  nav.tabs{
+    position:sticky;top:0;z-index:30;
+    background:var(--paper-2);
+    border-bottom:1px solid var(--line);
+    box-shadow:0 2px 8px rgba(80,55,30,.05);
+  }
+  .tabrow{
+    max-width:900px;margin:0 auto;
+    display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .tabrow::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:1 0 auto;min-width:78px;
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:13px 10px 11px;
+    color:var(--ink-2);font-size:14px;font-weight:600;letter-spacing:.04em;
+    border-bottom:3px solid transparent;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:color .18s,border-color .18s,background .18s;
+    white-space:nowrap;
+  }
+  .tab .ic{font-size:17px;line-height:1;}
+  .tab:hover{color:var(--wood-dark);background:rgba(176,125,78,.06);}
+  .tab[aria-selected="true"]{
+    color:var(--wood-dark);border-bottom-color:var(--wood);
+    background:rgba(176,125,78,.09);
+  }
+  .tab:focus-visible{outline:3px solid var(--forest);outline-offset:-3px;border-radius:4px;}
+
+  /* ===== 面板通用 ===== */
+  main{max-width:900px;margin:0 auto;padding:20px 16px 56px;}
+  .panel{animation:fade .35s ease both;}
+  .panel[hidden]{display:none;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .panel-title{
+    display:flex;align-items:baseline;gap:10px;margin:0 0 4px;
+    font-size:19px;color:var(--wood-dark);letter-spacing:.03em;
+  }
+  .panel-sub{margin:0 0 18px;color:var(--ink-2);font-size:13px;}
+
+  /* ===== 進度：時間軸 + 階段甘特 ===== */
+  .gantt{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 14px 6px;box-shadow:var(--shadow);margin-bottom:22px;
+  }
+  .gantt h3{margin:0 0 12px;font-size:14px;color:var(--ink-2);font-weight:700;letter-spacing:.05em;}
+  .gantt-row{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:13px;}
+  .gantt-label{flex:0 0 58px;color:var(--ink);font-weight:600;}
+  .gantt-track{flex:1;height:14px;background:var(--wood-soft);border-radius:8px;overflow:hidden;position:relative;}
+  .gantt-fill{height:100%;border-radius:8px;}
+  .gantt-fill.done{background:linear-gradient(90deg,var(--forest),#567a63);}
+  .gantt-fill.doing{background:linear-gradient(90deg,var(--wood),#cf9f6c);}
+  .gantt-fill.todo{background:repeating-linear-gradient(45deg,#E8D8C3,#E8D8C3 6px,#ddcab0 6px,#ddcab0 12px);}
+  .gantt-pct{flex:0 0 42px;text-align:right;color:var(--ink-2);font-size:12px;}
+
+  .timeline{position:relative;margin:6px 0 0 8px;padding-left:22px;}
+  .timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--wood-soft);}
+  .tl-item{position:relative;padding:0 0 18px;}
+  .tl-item::before{
+    content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;
+    background:var(--paper);border:3px solid var(--wood-soft);
+  }
+  .tl-item.done::before{background:var(--ok);border-color:var(--ok);}
+  .tl-item.doing::before{background:var(--doing);border-color:var(--doing);box-shadow:0 0 0 4px rgba(154,95,24,.18);}
+  .tl-date{font-size:12px;color:var(--ink-2);letter-spacing:.04em;}
+  .tl-title{font-size:15px;font-weight:700;color:var(--ink);margin:1px 0 2px;}
+  .tl-desc{font-size:13px;color:var(--ink-2);}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:6px;}
+  .pill.done{background:var(--forest-soft);color:var(--forest-deep);}
+  .pill.doing{background:#F3E4CC;color:var(--amber-text);}
+  .pill.todo{background:var(--wood-soft);color:var(--wood-dark);}
+
+  /* ===== 照片相簿 ===== */
+  .album{margin-bottom:26px;}
+  .album h3{font-size:15px;color:var(--wood-dark);margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+  .album h3 .pill{margin-left:auto;}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .photo{
+    border-radius:13px;overflow:hidden;background:var(--wood-soft);
+    box-shadow:var(--shadow);position:relative;border:1px solid var(--line);
+  }
+  .photo img{width:100%;height:150px;object-fit:cover;animation:imgfade .6s ease both;}
+  @keyframes imgfade{from{opacity:0;}to{opacity:1;}}
+  .photo .cap{
+    position:absolute;left:0;right:0;bottom:0;
+    background:linear-gradient(transparent,rgba(43,36,28,.82));
+    color:#fff;font-size:11.5px;padding:16px 10px 7px;letter-spacing:.03em;
+  }
+
+  /* ===== 估價對照（重點）左右連動 ===== */
+  .compare{
+    display:grid;grid-template-columns:minmax(220px,0.9fr) 1.4fr;gap:16px;
+    align-items:start;
+  }
+  .cmp-list{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:8px;box-shadow:var(--shadow);position:sticky;top:124px;
+  }
+  .cmp-list h3{margin:6px 8px 8px;font-size:13px;color:var(--ink-2);letter-spacing:.05em;font-weight:700;}
+  .cmp-item{
+    width:100%;text-align:left;appearance:none;border:0;cursor:pointer;
+    background:transparent;border-radius:11px;padding:12px 12px;margin-bottom:4px;
+    display:flex;align-items:center;gap:11px;
+    transition:background .16s,box-shadow .16s,transform .1s;
+    border-left:4px solid transparent;
+  }
+  .cmp-item:hover{background:rgba(176,125,78,.09);}
+  .cmp-item:focus-visible{outline:3px solid var(--forest);outline-offset:2px;}
+  .cmp-item[aria-pressed="true"]{
+    background:#fff;border-left-color:var(--wood);
+    box-shadow:var(--shadow);
+  }
+  .cmp-item .ci-ic{
+    width:34px;height:34px;flex:0 0 auto;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;font-size:17px;
+    background:var(--forest-soft);
+  }
+  .cmp-item[aria-pressed="true"] .ci-ic{background:var(--wood);color:#fff;}
+  .ci-txt b{display:block;font-size:14.5px;color:var(--ink);}
+  .ci-txt span{font-size:11.5px;color:var(--ink-2);}
+  .ci-status{margin-left:auto;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;}
+  .ci-status.done{background:var(--forest-soft);color:var(--forest-deep);}
+  .ci-status.doing{background:#F3E4CC;color:var(--amber-text);}
+
+  .cmp-detail{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);min-height:280px;
+  }
+  .detail-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .detail-head .dh-ic{
+    width:44px;height:44px;border-radius:12px;background:var(--wood);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto;
+  }
+  .detail-head h3{margin:0;font-size:18px;color:var(--wood-dark);}
+  .detail-head .dh-status{font-size:12px;font-weight:800;padding:3px 11px;border-radius:999px;margin-left:auto;}
+  .dh-status.done{background:var(--forest-soft);color:var(--forest-deep);}
+  .dh-status.doing{background:#F3E4CC;color:var(--amber-text);}
+  .detail-desc{font-size:13.5px;color:var(--ink-2);margin:4px 0 14px;}
+  .detail-scope{
+    list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:7px;
+  }
+  .detail-scope li{
+    font-size:12px;background:var(--forest-soft);color:var(--forest-deep);
+    padding:4px 11px;border-radius:999px;font-weight:600;
+  }
+  .detail-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .detail-photos .photo img{height:130px;}
+  .cmp-hint{
+    font-size:12px;color:var(--ink-2);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+  }
+
+  /* ===== 留言板 ===== */
+  .msg{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 15px;box-shadow:var(--shadow);margin-bottom:12px;border-left:4px solid var(--wood-soft);
+  }
+  .msg.done{border-left-color:var(--ok);}
+  .msg.doing{border-left-color:var(--doing);}
+  .msg-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px;color:var(--ink-2);}
+  .msg-top .who{font-weight:700;color:var(--ink);}
+  .msg-top .mstatus{margin-left:auto;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;}
+  .mstatus.done{background:var(--forest-soft);color:var(--forest-deep);}
+  .mstatus.doing{background:#F3E4CC;color:var(--amber-text);}
+  .msg-body{font-size:14.5px;color:var(--ink);}
+  .msg-reply{font-size:13px;color:var(--ink-2);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);}
+  .msg-reply b{color:var(--forest-deep);}
+
+  .newmsg{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;box-shadow:var(--shadow);margin-top:18px;
+  }
+  .newmsg label{display:block;font-size:13px;font-weight:700;color:var(--wood-dark);margin-bottom:7px;}
+  .newmsg textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;
+    font-family:inherit;font-size:14px;color:var(--ink);resize:vertical;min-height:72px;background:var(--paper);
+  }
+  .newmsg textarea:focus{outline:3px solid var(--forest);outline-offset:1px;border-color:var(--forest);}
+  .btn{
+    appearance:none;border:0;cursor:pointer;margin-top:10px;
+    background:var(--forest-deep);color:#fff;font-size:14px;font-weight:700;
+    padding:11px 22px;border-radius:999px;letter-spacing:.06em;transition:background .16s,transform .1s;
+  }
+  .btn:hover{background:var(--forest);}
+  .btn:active{transform:scale(.97);}
+  .btn:focus-visible{outline:3px solid var(--wood);outline-offset:2px;}
+
+  /* ===== 平面圖占位 ===== */
+  .floor-ph{
+    background:var(--paper-2);border:2px dashed var(--wood-soft);border-radius:var(--radius);
+    padding:48px 20px;text-align:center;color:var(--ink-2);box-shadow:var(--shadow);
+  }
+  .floor-ph .fp-ic{font-size:46px;margin-bottom:10px;}
+  .floor-ph b{display:block;font-size:16px;color:var(--wood-dark);margin-bottom:6px;}
+  .floor-ph span{font-size:13px;}
+
+  footer{max-width:900px;margin:0 auto;padding:24px 16px 40px;text-align:center;color:var(--ink-2);font-size:12px;}
+  footer .fb{color:var(--wood-dark);font-weight:700;}
+
+  /* ===== 手機窄螢幕：左右欄改上下堆疊，保留連動 ===== */
+  @media (max-width:640px){
+    .compare{grid-template-columns:1fr;gap:12px;}
+    .cmp-list{position:static;top:auto;}
+    .cmp-list .cmp-track{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+    .cmp-list .cmp-track::-webkit-scrollbar{display:none;}
+    .cmp-item{flex:0 0 auto;width:150px;margin-bottom:0;flex-direction:column;align-items:flex-start;gap:6px;}
+    .cmp-item .ci-ic{width:30px;height:30px;}
+    .ci-status{margin-left:0;}
+    .cmp-detail{min-height:0;}
+    .detail-photos{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:380px){
+    .detail-photos,.grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<!-- 頁首品牌 -->
+<header class="site">
+  <div class="brandrow">
+    <div class="logo" aria-hidden="true">好</div>
+    <div class="brandtxt">
+      <b>好厝</b>
+      <span>工程透明化看板</span>
+    </div>
+  </div>
+  <div class="projbar">
+    <span class="addr">西園路案</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span>台北市萬華區</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span>室內裝修工程</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span>場勘：2026/07/26</span>
+  </div>
+</header>
+
+<!-- 頂部分頁籤 -->
+<nav class="tabs" aria-label="工程資訊分頁">
+  <div class="tabrow" role="tablist">
+    <button class="tab" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="true">
+      <span class="ic" aria-hidden="true">📈</span>進度
+    </button>
+    <button class="tab" role="tab" id="tab-photos" aria-controls="panel-photos" aria-selected="false" tabindex="-1">
+      <span class="ic" aria-hidden="true">📷</span>照片
+    </button>
+    <button class="tab" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">
+      <span class="ic" aria-hidden="true">🔗</span>估價對照
+    </button>
+    <button class="tab" role="tab" id="tab-msg" aria-controls="panel-msg" aria-selected="false" tabindex="-1">
+      <span class="ic" aria-hidden="true">💬</span>留言
+    </button>
+    <button class="tab" role="tab" id="tab-floor" aria-controls="panel-floor" aria-selected="false" tabindex="-1">
+      <span class="ic" aria-hidden="true">📐</span>平面圖
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- 分頁 1：進度 -->
+  <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" tabindex="0">
+    <h2 class="panel-title">工程進度</h2>
+    <p class="panel-sub">各階段完成度與時間軸，一眼看懂工程走到哪裡。</p>
+
+    <div class="gantt">
+      <h3>階段完成度</h3>
+      <div class="gantt-row">
+        <span class="gantt-label">拆除</span>
+        <span class="gantt-track"><span class="gantt-fill done" style="width:100%"></span></span>
+        <span class="gantt-pct">100%</span>
+      </div>
+      <div class="gantt-row">
+        <span class="gantt-label">水電</span>
+        <span class="gantt-track"><span class="gantt-fill done" style="width:100%"></span></span>
+        <span class="gantt-pct">100%</span>
+      </div>
+      <div class="gantt-row">
+        <span class="gantt-label">泥作</span>
+        <span class="gantt-track"><span class="gantt-fill doing" style="width:60%"></span></span>
+        <span class="gantt-pct">60%</span>
+      </div>
+      <div class="gantt-row">
+        <span class="gantt-label">油漆</span>
+        <span class="gantt-track"><span class="gantt-fill todo" style="width:0%"></span></span>
+        <span class="gantt-pct">待施</span>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item done">
+        <div class="tl-date">2026/07/26</div>
+        <div class="tl-title">現場場勘 <span class="pill done">完成</span></div>
+        <div class="tl-desc">丈量現況、拍攝原始屋況照片、確認工程範圍。</div>
+      </div>
+      <div class="tl-item done">
+        <div class="tl-date">2026/08/02 – 08/06</div>
+        <div class="tl-title">拆除工程 <span class="pill done">完成</span></div>
+        <div class="tl-desc">舊隔間與地坪拆除、廢料清運完畢。</div>
+      </div>
+      <div class="tl-item done">
+        <div class="tl-date">2026/08/08 – 08/15</div>
+        <div class="tl-title">水電配管 <span class="pill done">完成</span></div>
+        <div class="tl-desc">給排水、電路迴路重新佈線，插座位置依現場確認。</div>
+      </div>
+      <div class="tl-item doing">
+        <div class="tl-date">2026/08/18 起</div>
+        <div class="tl-title">泥作工程 <span class="pill doing">進行中</span></div>
+        <div class="tl-desc">牆面整平、磁磚貼覆施作中，預計本週內完成大面積區域。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">預計 2026/08/26 起</div>
+        <div class="tl-title">油漆工程 <span class="pill todo">待施作</span></div>
+        <div class="tl-desc">批土、底漆與面漆，進場日將另行通知。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 2：照片相簿 -->
+  <section class="panel" id="panel-photos" role="tabpanel" aria-labelledby="tab-photos" tabindex="0" hidden>
+    <h2 class="panel-title">現場照片</h2>
+    <p class="panel-sub">依工程階段分相簿，記錄每個階段的真實現場。</p>
+
+    <div class="album">
+      <h3>場勘原始屋況 <span class="pill done">2026/07/26</span></h3>
+      <div class="grid">
+        <figure class="photo"><img src="photos/img01.jpg" alt="場勘原始屋況照片一" loading="lazy"><figcaption class="cap">原始客廳現況</figcaption></figure>
+        <figure class="photo"><img src="photos/img02.jpg" alt="場勘原始屋況照片二" loading="lazy"><figcaption class="cap">原始衛浴現況</figcaption></figure>
+        <figure class="photo"><img src="photos/img03.jpg" alt="場勘原始屋況照片三" loading="lazy"><figcaption class="cap">原始廚房現況</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="album">
+      <h3>拆除階段 <span class="pill done">已完成</span></h3>
+      <div class="grid">
+        <figure class="photo"><img src="photos/img04.jpg" alt="拆除階段現場照片一" loading="lazy"><figcaption class="cap">隔間拆除後</figcaption></figure>
+        <figure class="photo"><img src="photos/img05.jpg" alt="拆除階段現場照片二" loading="lazy"><figcaption class="cap">地坪清整完成</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="album">
+      <h3>水電 / 泥作階段 <span class="pill doing">進行中</span></h3>
+      <div class="grid">
+        <figure class="photo"><img src="photos/img06.jpg" alt="水電泥作階段現場照片一" loading="lazy"><figcaption class="cap">水電配管施作</figcaption></figure>
+        <figure class="photo"><img src="photos/img07.jpg" alt="水電泥作階段現場照片二" loading="lazy"><figcaption class="cap">牆面泥作整平</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 3：估價對照（重點特色·左右連動） -->
+  <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
+    <h2 class="panel-title">估價對照</h2>
+    <p class="panel-sub">點左側任一估價項目，右側立即顯示「那一項的實際施作照片＋目前狀態」，說到做到、一項一項對給您看。</p>
+
+    <div class="compare">
+      <!-- 左欄：估價項目清單 -->
+      <div class="cmp-list">
+        <h3>估價項目</h3>
+        <div class="cmp-track" role="tablist" aria-label="估價項目清單" aria-orientation="vertical">
+          <button class="cmp-item" role="tab" aria-pressed="true" data-item="demo">
+            <span class="ci-ic" aria-hidden="true">🛠️</span>
+            <span class="ci-txt"><b>拆除工程</b><span>隔間・地坪・清運</span></span>
+            <span class="ci-status done">已完成</span>
+          </button>
+          <button class="cmp-item" role="tab" aria-pressed="false" data-item="mep">
+            <span class="ci-ic" aria-hidden="true">🔌</span>
+            <span class="ci-txt"><b>水電工程</b><span>給排水・電路配管</span></span>
+            <span class="ci-status done">已完成</span>
+          </button>
+          <button class="cmp-item" role="tab" aria-pressed="false" data-item="mason">
+            <span class="ci-ic" aria-hidden="true">🧱</span>
+            <span class="ci-txt"><b>泥作工程</b><span>牆面整平・貼磚</span></span>
+            <span class="ci-status doing">進行中</span>
+          </button>
+          <button class="cmp-item" role="tab" aria-pressed="false" data-item="paint">
+            <span class="ci-ic" aria-hidden="true">🎨</span>
+            <span class="ci-txt"><b>油漆工程</b><span>批土・底漆・面漆</span></span>
+            <span class="ci-status doing">待施作</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右欄：對應實際施作 -->
+      <div class="cmp-detail" id="cmp-detail" aria-live="polite">
+        <!-- JS 動態填入 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 4：留言 / 改善追蹤 -->
+  <section class="panel" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" tabindex="0" hidden>
+    <h2 class="panel-title">留言與改善追蹤</h2>
+    <p class="panel-sub">您的每一則意見都會被記錄、處理並回報結果。</p>
+
+    <div class="msg done">
+      <div class="msg-top"><span class="who">屋主</span><span>2026/08/09</span><span class="mstatus done">已完成</span></div>
+      <div class="msg-body">施工人員離場時大門沒有關好，麻煩提醒一下。</div>
+      <div class="msg-reply"><b>好厝回覆：</b>已向現場班長宣達，當日起進出確實上鎖，並加裝臨時門擋。</div>
+    </div>
+
+    <div class="msg doing">
+      <div class="msg-top"><span class="who">屋主</span><span>2026/08/16</span><span class="mstatus doing">改善中</span></div>
+      <div class="msg-body">客廳那組插座的位置，可以再往上移約 5 公分嗎？沙發靠上去剛好會擋到。</div>
+      <div class="msg-reply"><b>好厝回覆：</b>已確認可調整，水電師傅將於本週泥作收尾前一併上移，完成後拍照回報。</div>
+    </div>
+
+    <div class="msg done">
+      <div class="msg-top"><span class="who">屋主</span><span>2026/08/18</span><span class="mstatus done">已完成</span></div>
+      <div class="msg-body">想確認泥作用的磁磚色號是不是跟當初選的一樣？</div>
+      <div class="msg-reply"><b>好厝回覆：</b>已核對出貨單與您選定色號一致，並於照片相簿更新實貼照供您確認。</div>
+    </div>
+
+    <form class="newmsg" onsubmit="return false;">
+      <label for="newmsg-input">新增留言</label>
+      <textarea id="newmsg-input" placeholder="有任何想確認或希望調整的地方，都可以寫在這裡…"></textarea>
+      <button type="submit" class="btn">送出留言</button>
+    </form>
+  </section>
+
+  <!-- 分頁 5：平面圖占位 -->
+  <section class="panel" id="panel-floor" role="tabpanel" aria-labelledby="tab-floor" tabindex="0" hidden>
+    <h2 class="panel-title">平面圖</h2>
+    <p class="panel-sub">工程平面配置圖，可標示各空間施作範圍。</p>
+    <div class="floor-ph">
+      <div class="fp-ic" aria-hidden="true">📐</div>
+      <b>平面圖建置中</b>
+      <span>此區將放置西園路案的工程平面配置圖，<br>完成後即可在此查看各空間的施作範圍與標註。</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="fb">好厝 HaoJing</div>
+  工程透明化看板 · 西園路案 · 本頁僅供工程進度溝通之用
+</footer>
+
+<script>
+  /* ---- 分頁切換 ---- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('nav.tabs [role="tab"]'));
+  var panels = {
+    'tab-progress':'panel-progress','tab-photos':'panel-photos',
+    'tab-compare':'panel-compare','tab-msg':'panel-msg','tab-floor':'panel-floor'
+  };
+  function selectTab(tab){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true':'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(panels[t.id]).hidden = !on;
+    });
+    tab.focus();
+    document.getElementById(panels[tab.id]).scrollIntoView({block:'nearest'});
+  }
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ selectTab(tab); });
+    tab.addEventListener('keydown', function(e){
+      var n;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown') n = (i+1)%tabs.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp') n = (i-1+tabs.length)%tabs.length;
+      else if(e.key==='Home') n = 0;
+      else if(e.key==='End') n = tabs.length-1;
+      if(n!==undefined){ e.preventDefault(); selectTab(tabs[n]); }
+    });
+  });
+
+  /* ---- 估價對照：左右連動資料 ---- */
+  var ITEMS = {
+    demo:{
+      ic:'🛠️', name:'拆除工程', status:'已完成', cls:'done',
+      desc:'拆除原有隔間與地坪，並完成廢料清運，為後續工程清出乾淨的施作基底。',
+      scope:['舊隔間拆除','地坪拆除','廢料清運','現場清整'],
+      photos:[['photos/img04.jpg','隔間拆除後'],['photos/img05.jpg','地坪清整完成']]
+    },
+    mep:{
+      ic:'🔌', name:'水電工程', status:'已完成', cls:'done',
+      desc:'給排水管線與電路迴路重新佈設，插座與開關位置皆依現場與屋主確認後施作。',
+      scope:['給排水配管','電路迴路','插座開關定位','管線試壓'],
+      photos:[['photos/img06.jpg','水電配管施作'],['photos/img01.jpg','管線佈設對照']]
+    },
+    mason:{
+      ic:'🧱', name:'泥作工程', status:'進行中', cls:'doing',
+      desc:'牆面整平與磁磚貼覆施作中，磁磚色號已與屋主選定款核對一致。',
+      scope:['牆面整平','磁磚貼覆','地坪水平','收邊處理'],
+      photos:[['photos/img07.jpg','牆面泥作整平'],['photos/img03.jpg','貼磚區域進度']]
+    },
+    paint:{
+      ic:'🎨', name:'油漆工程', status:'待施作', cls:'doing',
+      desc:'批土、底漆與面漆尚未進場，將於泥作收尾後排定施工日，屆時另行通知。',
+      scope:['批土打磨','底漆','面漆','細部修補'],
+      photos:[['photos/img02.jpg','待施作區域（現況）'],['photos/img05.jpg','預定施作範圍']]
+    }
+  };
+  var detailBox = document.getElementById('cmp-detail');
+  function renderDetail(key){
+    var d = ITEMS[key]; if(!d) return;
+    var scope = d.scope.map(function(s){return '<li>'+s+'</li>';}).join('');
+    var pics = d.photos.map(function(p){
+      return '<figure class="photo"><img src="'+p[0]+'" alt="'+d.name+'實際施作：'+p[1]+'" loading="lazy"><figcaption class="cap">'+p[1]+'</figcaption></figure>';
+    }).join('');
+    detailBox.innerHTML =
+      '<div class="detail-head">'+
+        '<span class="dh-ic" aria-hidden="true">'+d.ic+'</span>'+
+        '<h3>'+d.name+'</h3>'+
+        '<span class="dh-status '+d.cls+'">'+d.status+'</span>'+
+      '</div>'+
+      '<p class="detail-desc">'+d.desc+'</p>'+
+      '<ul class="detail-scope">'+scope+'</ul>'+
+      '<div class="detail-photos">'+pics+'</div>'+
+      '<p class="cmp-hint">以上為此項目的實際施作照片。點左側其他項目可切換對照。</p>';
+  }
+  var cmpItems = Array.prototype.slice.call(document.querySelectorAll('.cmp-item'));
+  cmpItems.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      cmpItems.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      renderDetail(btn.getAttribute('data-item'));
+    });
+  });
+  /* 初始顯示第一項 */
+  renderDetail('demo');
+</script>
+</body>
+</html>
